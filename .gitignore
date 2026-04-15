@@ -1,0 +1,85 @@
+# ============================================================
+#  Smart Mobility Intelligence System — .gitignore
+# ============================================================
+
+# ── OS generated files ───────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── IDE / Editor ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+*~
+
+# ── Google Antigravity IDE ────────────────────────────────────
+.gemini/
+.antigravity/
+
+# ── Node / npm (if dependencies added in future) ─────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+.npm
+
+# ── Environment & secrets ────────────────────────────────────
+.env
+.env.local
+.env.development
+.env.production
+.env*.local
+*.pem
+*.key
+
+# ── Build output (if a bundler is added later) ───────────────
+dist/
+build/
+out/
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+
+# ── Test coverage ─────────────────────────────────────────────
+coverage/
+*.lcov
+.nyc_output/
+
+# ── Logs ─────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Temporary files ───────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+
+# ── Browser artifacts ─────────────────────────────────────────
+*.crx
+*.xpi
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+*.egg-info/

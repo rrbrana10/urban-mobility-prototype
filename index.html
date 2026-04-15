@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Mobility Intelligence System — Bengaluru</title>
+  <meta name="description" content="Real-time congestion prediction and safe route advisory for urban commuters in Bengaluru." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface-2: #22263a;
+      --border:    #2a2e45;
+      --text:      #e8eaf0;
+      --muted:     #7c84a3;
+      --teal:      #00c9a7;
+      --green:     #4caf82;
+      --amber:     #f59e0b;
+      --orange:    #f97316;
+      --coral:     #ef4444;
+      --accent:    #6366f1;
+      --radius:    10px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-box {
+      width: 38px;
+      height: 38px;
+      background: var(--teal);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    .clock {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-refresh:hover  { opacity: 0.85; }
+    .btn-refresh:active { transform: scale(0.97); }
+
+    /* ============================================================
+       PAGE LAYOUT
+    ============================================================ */
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+    }
+
+    /* ============================================================
+       SECTION CHROME
+    ============================================================ */
+    .section-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 14px;
+      background: var(--teal);
+      border-radius: 2px;
+    }
+
+    .section-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       METRIC CARDS
+    ============================================================ */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .metric-card:hover { border-color: var(--accent); }
+
+    .m-icon {
+      font-size: 26px;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .m-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .m-value {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       TWO-COLUMN GRID
+    ============================================================ */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+
+    /* ============================================================
+       HEATMAP PANEL
+    ============================================================ */
+    .heatmap-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .zone-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      border-radius: 7px;
+      padding: 10px 9px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .zone-cell.selected {
+      background: var(--surface);
+      outline: 2px solid var(--teal);
+      outline-offset: -2px;
+    }
+
+    .zone-cell:hover {
+      transform: translateY(-2px);
+      border-color: var(--muted);
+    }
+
+    .z-name {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 5px;
+    }
+
+    .z-pct {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .z-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Zone detail panel -------------------------------------------------- */
+    .zone-detail {
+      display: none;
+      margin-top: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--teal);
+      border-radius: 8px;
+      padding: 16px 18px;
+      animation: fadeSlideIn 0.2s ease;
+    }
+    .zone-detail.visible { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .zd-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .zd-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--teal);
+      margin-bottom: 3px;
+    }
+    .zd-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .zd-close {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: color 0.15s;
+      font-family: inherit;
+    }
+    .zd-close:hover { color: var(--text); }
+    .zd-pct {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .zd-bar-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .zd-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+    .zd-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .zd-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .zd-tip {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .heatmap-legend {
+      display: flex;
+      gap: 18px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* ============================================================
+       ROUTE PLANNER PANEL
+    ============================================================ */
+    .route-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .selectors-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sel-group label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 32px 9px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c84a3' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 36px 12px;
+      line-height: 1.8;
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .route-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .route-item.best { border-color: var(--teal); }
+
+    .rank-chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rk-1 { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .rk-2 { background: rgba(148,163,184,0.15); color: #94a3b8; }
+    .rk-3 { background: rgba(139,92,246,0.15);  color: #8b5cf6; }
+    .rk-4 { background: rgba(100,100,120,0.12); color: #6b7380; }
+
+    .route-mode-icon {
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .route-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .route-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .route-bar-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .route-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .route-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .route-time {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .route-time small {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    /* ============================================================
+       LIVE ALERTS
+    ============================================================ */
+    .alerts-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .alerts-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: opacity 0.35s ease;
+    }
+
+    .alert-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-radius: 7px;
+      border-left: 3px solid var(--amber);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .alert-icon { font-size: 16px; flex-shrink: 0; }
+    .alert-text { flex: 1; line-height: 1.4; }
+    .alert-ts {
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       FORECAST
+    ============================================================ */
+    .forecast-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .forecast-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .fc-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fc-label {
+      width: 72px;
+      flex-shrink: 0;
+    }
+
+    .fc-slot {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .fc-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .fc-track {
+      flex: 1;
+      height: 26px;
+      background: var(--surface-2);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .fc-fill {
+      height: 100%;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      min-width: 40px;
+      transition: width 0.55s ease;
+    }
+
+    .fc-pct {
+      width: 42px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1100px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .zone-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .selectors-row { grid-template-columns: 1fr; }
+      .header { padding: 12px 16px; }
+      .page  { padding: 16px 16px 36px; }
+      .app-subtitle { display: none; }
+      .zone-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .metrics-row { grid-template-columns: 1fr 1fr; }
+      .zone-grid   { grid-template-columns: repeat(3, 1fr); }
+      .clock       { display: none; }
+      .m-value     { font-size: 24px; }
+    }
+
+    @media (max-width: 380px) {
+      .zone-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ============================================================
+       CITY MAP + DIRECTIONS GRID
+    ============================================================ */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 58fr 42fr;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+
+    .map-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      max-height: 400px;    /* clip tall SVG; scroll inside to see all zones */
+      overflow-y: auto;     /* internal scroll reveals bottom zones (e.g. Electronic City) */
+      overflow-x: hidden;
+      border-radius: 8px;
+      background: #0b0d14;
+      border: 1px solid var(--border);
+      line-height: 0;
+    }
+
+    #city-map {
+      width: 100%;
+      height: auto;         /* natural height preserving 580×430 aspect ratio */
+      display: block;
+      pointer-events: none; /* page scrolls normally when cursor is outside wrapper */
+    }
+
+    /* Marching-ants animation on SVG route polyline */
+    .route-path {
+      stroke: #00c9a7;
+      animation: marchingAnts 0.75s linear infinite;
+    }
+
+    @keyframes marchingAnts {
+      to { stroke-dashoffset: -12; }
+    }
+
+    /* ============================================================
+       TURN-BY-TURN DIRECTIONS
+    ============================================================ */
+    .directions-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .dir-placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 40px 12px;
+      line-height: 1.8;
+    }
+
+    .dir-placeholder span {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .dir-route-summary {
+      background: var(--surface-2);
+      border-radius: 7px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+
+    .dir-summary-od {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dir-summary-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dir-total-dist {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .dir-steps { display: flex; flex-direction: column; }
+
+    .dir-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dir-step:last-child { border-bottom: none; }
+
+    .dir-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .dir-num.dest-num { background: var(--coral); }
+
+    .dir-icon {
+      font-size: 15px;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .dir-body { flex: 1; }
+
+    .dir-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+      margin-bottom: 2px;
+    }
+
+    .dir-dist { font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 1000px) {
+      .map-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================================================
+       HEADER
+  ========================================================= -->
+  <header class="header" role="banner">
+    <div class="header-left">
+      <div class="logo-box" aria-hidden="true">🗺️</div>
+      <div>
+        <div class="app-title">Smart Mobility Intelligence</div>
+        <div class="app-subtitle">Bengaluru Urban Congestion Network · Real-Time Feed</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge" aria-label="Live feed active">
+        <div class="live-dot"></div>LIVE
+      </div>
+      <div class="clock" id="clock" aria-live="polite" aria-label="Current time">00:00:00</div>
+      <button class="btn-refresh" id="btn-refresh" onclick="refreshAll()" aria-label="Refresh sensor data">
+        ↻ Refresh Data
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       PAGE
+  ========================================================= -->
+  <main class="page" role="main">
+
+    <!-- METRIC CARDS -->
+    <section aria-label="Summary metrics">
+      <div class="metrics-row" id="metrics-row"></div>
+    </section>
+
+    <!-- TWO-COLUMN: Heatmap + Route Planner -->
+    <div class="content-grid">
+
+      <!-- HEATMAP -->
+      <section class="heatmap-panel" aria-label="City congestion heatmap">
+        <div class="section-hd">
+          <div class="section-title">City Congestion Heatmap</div>
+          <div class="section-pill" id="zone-count-pill">25 Zones Active</div>
+        </div>
+        <div class="zone-grid" id="zone-grid" role="grid" aria-label="Zone congestion grid"></div>
+        <div class="heatmap-legend" role="list" aria-label="Congestion legend">
+          <div class="legend-item" role="listitem">
+            <div class="legend-swatch" style="background:var(--green)"></div>Free Flow 0–29%
+          </div>
+          <div class="legend-item" role="listitem">
+            <div class="legend-swatch" style="background:var(--amber)"></div>Moderate 30–59%
+          </div>
+          <div class="legend-item" role="listitem">
+            <div class="legend-swatch" style="background:var(--orange)"></div>Heavy 60–79%
+          </div>
+          <div class="legend-item" role="listitem">
+            <div class="legend-swatch" style="background:var(--coral)"></div>Gridlock 80–100%
+          </div>
+        </div>
+        <div id="zone-detail" class="zone-detail" aria-live="polite" aria-label="Selected zone detail"></div>
+      </section>
+
+      <!-- ROUTE PLANNER -->
+      <section class="route-panel" aria-label="Route planner">
+        <div class="section-hd">
+          <div class="section-title">Route Advisory</div>
+          <div class="section-pill">Live Rankings</div>
+        </div>
+        <div class="selectors-row">
+          <div class="sel-group">
+            <label for="origin-sel">Origin</label>
+            <select id="origin-sel" onchange="onOriginChange()" aria-label="Select origin"></select>
+          </div>
+          <div class="sel-group">
+            <label for="dest-sel">Destination</label>
+            <select id="dest-sel" onchange="computeAndRenderRoutes()" aria-label="Select destination"></select>
+          </div>
+        </div>
+        <div class="route-list" id="route-list">
+          <div class="empty-state">
+            <span>🧭</span>
+            Choose an origin and destination<br>to see ranked route options
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content-grid -->
+
+    <!-- CITY MAP + TURN-BY-TURN -->
+    <div class="map-grid">
+
+      <!-- City SVG Map -->
+      <section class="map-panel" aria-label="City road network map">
+        <div class="section-hd">
+          <div class="section-title">City Road Network</div>
+          <div class="section-pill" id="map-status-pill">Congestion View</div>
+        </div>
+        <div class="svg-wrapper">
+          <svg id="city-map" viewBox="0 0 580 430" xmlns="http://www.w3.org/2000/svg"
+               aria-label="Bengaluru schematic road network with live congestion overlay"></svg>
+        </div>
+      </section>
+
+      <!-- Turn-by-Turn Directions -->
+      <section class="directions-panel" aria-label="Turn-by-turn directions">
+        <div class="section-hd">
+          <div class="section-title">Turn-by-Turn</div>
+          <div class="section-pill" id="dir-dist-pill">—</div>
+        </div>
+        <div id="directions-body">
+          <div class="dir-placeholder">
+            <span>🗺️</span>
+            Select origin &amp; destination<br>to see turn-by-turn directions
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /map-grid -->
+
+    <!-- LIVE ALERTS -->
+    <section class="alerts-panel" aria-label="Live traffic alerts">
+      <div class="section-hd">
+        <div class="section-title">Live Traffic Alerts</div>
+        <div class="section-pill" id="alert-pill">3 Active</div>
+      </div>
+      <div class="alerts-body" id="alerts-body" aria-live="polite"></div>
+    </section>
+
+    <!-- 4-HOUR FORECAST -->
+    <section class="forecast-panel" aria-label="4-hour congestion forecast">
+      <div class="section-hd">
+        <div class="section-title">4-Hour Congestion Forecast</div>
+        <div class="section-pill">City-Wide Average</div>
+      </div>
+      <div class="forecast-body" id="forecast-body"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       JAVASCRIPT
+  ========================================================= -->
+  <script>
+    /* =========================================================
+       1. CONSTANTS & STATIC DATA
+    ========================================================= */
+
+    const ZONE_NAMES = [
+      'MG Road',      'Koramangala', 'Indiranagar',  'Whitefield',    'Electronic City',
+      'Hebbal',       'Yelahanka',   'Jayanagar',    'BTM Layout',    'HSR Layout',
+      'Marathahalli', 'Sarjapur Rd', 'Bannerghatta', 'JP Nagar',      'Rajajinagar',
+      'Yeshwanthpur', 'Peenya',      'Majestic',     'Shivajinagar',  'KR Puram',
+      'Old Airport',  'Silk Board',  'Hosur Rd',     'Tumkur Rd',     'Bellary Rd'
+    ];
+
+    const OD_MAP = {
+      'Koramangala':     ['Whitefield', 'Electronic City', 'Hebbal', 'Majestic', 'HSR Layout'],
+      'Whitefield':      ['MG Road', 'Koramangala', 'Electronic City', 'Silk Board', 'Indiranagar'],
+      'Electronic City': ['Koramangala', 'Silk Board', 'Majestic', 'Whitefield', 'BTM Layout'],
+      'Hebbal':          ['MG Road', 'Whitefield', 'Peenya', 'Majestic', 'KR Puram'],
+      'Majestic':        ['Koramangala', 'Electronic City', 'Whitefield', 'Hebbal', 'HSR Layout'],
+      'Silk Board':      ['Koramangala', 'Electronic City', 'MG Road', 'HSR Layout', 'BTM Layout'],
+    };
+
+    // Free-flow base minutes for each OD pair
+    const BASE_TIMES = {
+      'Koramangala-Whitefield': 38,      'Koramangala-Electronic City': 22,
+      'Koramangala-Hebbal': 32,          'Koramangala-Majestic': 18,
+      'Koramangala-HSR Layout': 14,      'Whitefield-MG Road': 40,
+      'Whitefield-Koramangala': 38,      'Whitefield-Electronic City': 45,
+      'Whitefield-Silk Board': 35,       'Whitefield-Indiranagar': 28,
+      'Electronic City-Koramangala': 22, 'Electronic City-Silk Board': 16,
+      'Electronic City-Majestic': 42,    'Electronic City-Whitefield': 45,
+      'Electronic City-BTM Layout': 18,  'Hebbal-MG Road': 18,
+      'Hebbal-Whitefield': 48,           'Hebbal-Peenya': 22,
+      'Hebbal-Majestic': 14,             'Hebbal-KR Puram': 38,
+      'Majestic-Koramangala': 18,        'Majestic-Electronic City': 42,
+      'Majestic-Whitefield': 52,         'Majestic-Hebbal': 14,
+      'Majestic-HSR Layout': 28,         'Silk Board-Koramangala': 14,
+      'Silk Board-Electronic City': 16,  'Silk Board-MG Road': 22,
+      'Silk Board-HSR Layout': 12,       'Silk Board-BTM Layout': 10,
+    };
+
+    const ROUTE_MODES = [
+      { name: 'Car',          icon: '🚗', speedFactor: 1.00, delayFactor: 1.20, safeBase: 'moderate' },
+      { name: 'BMTC Bus',     icon: '🚌', speedFactor: 1.35, delayFactor: 0.85, safeBase: 'safe'     },
+      { name: 'Metro + Auto', icon: '🚇', speedFactor: 1.10, delayFactor: 0.38, safeBase: 'very-safe'},
+      { name: '2-Wheeler',    icon: '🏍️', speedFactor: 0.80, delayFactor: 1.05, safeBase: 'caution'  },
+    ];
+
+    const ALERT_POOL = [
+      { text: 'Roadwork on Hosur Rd — Single lane open, expect 20-min delays',            type: 'warning',  icon: '🚧' },
+      { text: 'Heavy rain forecast near Silk Board — 2-wheelers advised to take shelter',  type: 'caution',  icon: '🌧️' },
+      { text: 'Accident cleared at KR Puram junction — Traffic normalizing rapidly',       type: 'info',     icon: '✅' },
+      { text: 'VIP Movement: Outer Ring Rd closed 3–5 PM — use arterial alternates',      type: 'warning',  icon: '🔒' },
+      { text: 'Signal failure at MG Road junction — manual traffic control active',        type: 'critical', icon: '⚠️' },
+      { text: 'Emergency vehicle corridor active on Bellary Rd — Keep right',              type: 'caution',  icon: '🚑' },
+      { text: 'Metro construction: Whitefield corridor — 1 lane reduced until 9 PM',      type: 'warning',  icon: '🏗️' },
+      { text: 'Flash crowd at Majestic Bus Stand — avoid the 5–7 PM peak window',         type: 'info',     icon: '⚡' },
+    ];
+
+    const ALERT_BORDER = { warning: '#f59e0b', caution: '#f97316', critical: '#ef4444', info: '#00c9a7' };
+
+    /* Zone (x,y) coordinates inside a 580×430 SVG viewBox — geographically approximate */
+    const ZONE_COORDS = [
+      { x: 268, y: 212 }, // 0  MG Road
+      { x: 285, y: 268 }, // 1  Koramangala
+      { x: 332, y: 183 }, // 2  Indiranagar
+      { x: 462, y: 172 }, // 3  Whitefield
+      { x: 300, y: 445 }, // 4  Electronic City
+      { x: 208, y:  88 }, // 5  Hebbal
+      { x: 142, y:  42 }, // 6  Yelahanka
+      { x: 208, y: 288 }, // 7  Jayanagar
+      { x: 252, y: 318 }, // 8  BTM Layout
+      { x: 322, y: 302 }, // 9  HSR Layout
+      { x: 408, y: 242 }, // 10 Marathahalli
+      { x: 372, y: 338 }, // 11 Sarjapur Rd
+      { x: 228, y: 398 }, // 12 Bannerghatta
+      { x: 178, y: 358 }, // 13 JP Nagar
+      { x: 132, y: 192 }, // 14 Rajajinagar
+      { x: 108, y: 228 }, // 15 Yeshwanthpur
+      { x:  82, y: 172 }, // 16 Peenya
+      { x: 192, y: 218 }, // 17 Majestic
+      { x: 245, y: 188 }, // 18 Shivajinagar
+      { x: 402, y: 168 }, // 19 KR Puram
+      { x: 355, y: 118 }, // 20 Old Airport
+      { x: 298, y: 368 }, // 21 Silk Board
+      { x: 305, y: 412 }, // 22 Hosur Rd
+      { x:  58, y: 142 }, // 23 Tumkur Rd
+      { x: 282, y:  42 }, // 24 Bellary Rd
+    ];
+
+    /* Road segments drawn on the map [zoneIdA, zoneIdB] */
+    const ROAD_SEGMENTS = [
+      [3,10],[10,9],[9,21],[21,12],[19,10],[3,19], // ORR
+      [2,20],[20,19],                              // Old Airport Rd
+      [21,22],[22,4],                              // Hosur Rd (NH-44)
+      [9,11],[11,4],                               // Sarjapur Rd
+      [23,16],[16,15],[15,17],                     // Tumkur Rd
+      [24,5],[5,17],                               // Bellary Rd
+      [6,5],[6,24],                                // Yelahanka connector
+      [0,18],[0,2],[17,18],[18,2],[0,17],          // CBD corridors
+      [14,17],[14,15],                             // West Bengaluru
+      [1,7],[1,8],[1,9],[7,13],[7,8],[13,12],      // South corridors
+      [1,0],[8,21],                                // Central-south
+      [5,20],                                      // Hebbal east
+      [3,2],                                       // Whitefield–Indiranagar
+    ];
+
+    /* Arterial roads drawn with extra thickness */
+    const ARTERIALS = new Set([
+      '3-10','9-10','9-21','12-21','10-19','3-19', // ORR
+      '4-22','21-22',                              // Hosur Rd
+      '5-24','5-17',                               // Bellary Rd
+      '15-16','15-17','16-23',                     // Tumkur Rd
+    ]);
+
+    /* Pre-defined route waypoints (zone IDs) for each OD pair */
+    const ROUTE_PATHS = {
+      'Koramangala-Whitefield':      [1,9,10,19,3],
+      'Koramangala-Electronic City': [1,8,21,22,4],
+      'Koramangala-Hebbal':          [1,0,17,5],
+      'Koramangala-Majestic':        [1,0,17],
+      'Koramangala-HSR Layout':      [1,9],
+      'Whitefield-MG Road':          [3,2,0],
+      'Whitefield-Koramangala':      [3,10,9,1],
+      'Whitefield-Electronic City':  [3,10,9,21,22,4],
+      'Whitefield-Silk Board':       [3,10,9,21],
+      'Whitefield-Indiranagar':      [3,2],
+      'Electronic City-Koramangala': [4,22,21,9,1],
+      'Electronic City-Silk Board':  [4,22,21],
+      'Electronic City-Majestic':    [4,22,21,8,1,0,17],
+      'Electronic City-Whitefield':  [4,11,9,10,3],
+      'Electronic City-BTM Layout':  [4,22,21,8],
+      'Hebbal-MG Road':              [5,17,0],
+      'Hebbal-Whitefield':           [5,20,19,3],
+      'Hebbal-Peenya':               [5,17,15,16],
+      'Hebbal-Majestic':             [5,17],
+      'Hebbal-KR Puram':             [5,20,19],
+      'Majestic-Koramangala':        [17,0,1],
+      'Majestic-Electronic City':    [17,0,1,8,21,22,4],
+      'Majestic-Whitefield':         [17,18,2,20,19,3],
+      'Majestic-Hebbal':             [17,5],
+      'Majestic-HSR Layout':         [17,0,1,9],
+      'Silk Board-Koramangala':      [21,9,1],
+      'Silk Board-Electronic City':  [21,22,4],
+      'Silk Board-MG Road':          [21,9,1,0],
+      'Silk Board-HSR Layout':       [21,9],
+      'Silk Board-BTM Layout':       [21,8],
+    };
+
+    /* Turn-by-turn directions for every OD pair: [icon, text, distance] */
+    const TURN_DIRECTIONS = {
+      'Koramangala-Whitefield': { total: '10.6 km', steps: [
+        ['↑','Head east on Intermediate Ring Rd from Koramangala 1st Block','1.2 km'],
+        ['↗','Merge onto Outer Ring Rd (ORR) at Sony World signal','2.8 km'],
+        ['↑','Continue on ORR through Marathahalli Bridge flyover','4.5 km'],
+        ['→','Take ITPL Main Rd exit toward Whitefield','2.1 km'],
+        ['📍','Arrive at Whitefield',''],
+      ]},
+      'Koramangala-Electronic City': { total: '8.0 km', steps: [
+        ['↑','Head south on 100 Feet Rd, Koramangala','1.0 km'],
+        ['→','Turn right at BTM signal onto Hosur Rd service road','1.5 km'],
+        ['↑','Continue on Hosur Rd (NH-44) past Silk Board flyover','2.5 km'],
+        ['↑','Cross Electronic City flyover (toll plaza)','3.0 km'],
+        ['📍','Arrive at Electronic City Phase 1',''],
+      ]},
+      'Koramangala-Hebbal': { total: '9.5 km', steps: [
+        ['↑','Head north on Koramangala–Indiranagar link Rd','1.8 km'],
+        ['←','Merge onto MG Road heading west toward CBD','2.4 km'],
+        ['↑','Continue on Sankey Rd via Sadashivanagar','3.1 km'],
+        ['→','Turn right onto Bellary Rd toward Hebbal flyover','2.2 km'],
+        ['📍','Arrive at Hebbal junction',''],
+      ]},
+      'Koramangala-Majestic': { total: '5.0 km', steps: [
+        ['↑','Head northwest on Residency Rd from Koramangala','1.5 km'],
+        ['←','Turn left onto MG Road heading west','2.0 km'],
+        ['↑','Continue on Kasturba Rd toward Majestic','1.5 km'],
+        ['📍','Arrive at Majestic (KSR Bus Station)',''],
+      ]},
+      'Koramangala-HSR Layout': { total: '2.0 km', steps: [
+        ['↑','Head south on 27th Main Rd, Koramangala','1.2 km'],
+        ['→','Turn right onto 19th Main Rd, HSR Sector 7','0.8 km'],
+        ['📍','Arrive at HSR Layout',''],
+      ]},
+      'Whitefield-MG Road': { total: '8.2 km', steps: [
+        ['←','Head west on ITPL Main Rd from Whitefield','1.8 km'],
+        ['←','Merge onto Old Airport Rd westbound at KR Puram','4.2 km'],
+        ['→','Take right at Domlur flyover toward CBD','1.2 km'],
+        ['↑','Continue on Airport Rd to MG Road junction','1.0 km'],
+        ['📍','Arrive at MG Road',''],
+      ]},
+      'Whitefield-Koramangala': { total: '8.8 km', steps: [
+        ['←','Head west on Whitefield Main Rd','2.2 km'],
+        ['↙','Bear left onto Outer Ring Rd southbound at Marathahalli','3.8 km'],
+        ['←','Exit left at HSR Layout junction toward Koramangala','1.4 km'],
+        ['↑','Continue north on 27th Main Rd','1.4 km'],
+        ['📍','Arrive at Koramangala 1st Block',''],
+      ]},
+      'Whitefield-Electronic City': { total: '9.3 km', steps: [
+        ['←','Head west on ORR at Marathahalli junction','3.8 km'],
+        ['↓','Continue south on ORR through Bellandur, HSR Layout','2.8 km'],
+        ['↓','Pass Silk Board junction, merge onto Hosur Rd (NH-44)','2.7 km'],
+        ['📍','Arrive at Electronic City Phase 1',''],
+      ]},
+      'Whitefield-Silk Board': { total: '7.6 km', steps: [
+        ['←','Head west on Whitefield Main Rd','2.2 km'],
+        ['↙','Merge onto ORR southbound at Marathahalli signal','3.4 km'],
+        ['↑','Continue to Silk Board ORR junction','2.0 km'],
+        ['📍','Arrive at Silk Board',''],
+      ]},
+      'Whitefield-Indiranagar': { total: '7.8 km', steps: [
+        ['←','Head west on ITPL Main Rd from Whitefield','2.2 km'],
+        ['←','Continue on Old Airport Rd past KR Puram flyover','5.6 km'],
+        ['📍','Arrive at Indiranagar 100 Feet Rd',''],
+      ]},
+      'Electronic City-Koramangala': { total: '10.5 km', steps: [
+        ['↑','Head north on Hosur Rd (NH-44) from Phase 1','5.8 km'],
+        ['↑','Cross Silk Board flyover, continue north on ORR','2.5 km'],
+        ['→','Exit onto Intermediate Ring Rd toward Koramangala','1.2 km'],
+        ['📍','Arrive at Koramangala 1st Block',''],
+      ]},
+      'Electronic City-Silk Board': { total: '6.0 km', steps: [
+        ['↑','Head north on Hosur Rd (NH-44) from Electronic City Phase 1','5.8 km'],
+        ['📍','Arrive at Silk Board flyover junction',''],
+      ]},
+      'Electronic City-Majestic': { total: '15.6 km', steps: [
+        ['↑','Head north on Hosur Rd (NH-44)','5.8 km'],
+        ['←','Turn left at Silk Board onto BTM Layout ring road','3.4 km'],
+        ['↑','Continue via Jayanagar 4th Block main road','2.8 km'],
+        ['→','Merge onto Mysuru Rd toward Majestic','3.6 km'],
+        ['📍','Arrive at Majestic (KSR Bus Station)',''],
+      ]},
+      'Electronic City-Whitefield': { total: '12.3 km', steps: [
+        ['→','Head east on Sarjapur Rd northbound','3.8 km'],
+        ['↗','Merge onto ORR eastbound at Bellandur junction','2.8 km'],
+        ['↑','Continue on ORR past Marathahalli junction','3.5 km'],
+        ['→','Take ITPL Main Rd exit toward Whitefield','2.2 km'],
+        ['📍','Arrive at Whitefield',''],
+      ]},
+      'Electronic City-BTM Layout': { total: '7.3 km', steps: [
+        ['↑','Head north on Hosur Rd from Electronic City Phase 1','5.8 km'],
+        ['←','Turn left at Silk Board toward BTM Layout','1.5 km'],
+        ['📍','Arrive at BTM Layout 2nd Stage',''],
+      ]},
+      'Hebbal-MG Road': { total: '6.5 km', steps: [
+        ['↓','Head south on Bellary Rd (NH-44N) from Hebbal','2.8 km'],
+        ['↓','Continue past Mehkri Circle toward CBD','2.2 km'],
+        ['→','Turn right at Hudson Rd toward MG Road','1.5 km'],
+        ['📍','Arrive at MG Road junction',''],
+      ]},
+      'Hebbal-Whitefield': { total: '13.8 km', steps: [
+        ['→','Head east on ORR from Hebbal flyover','4.8 km'],
+        ['↑','Continue on Old Airport Rd past Nagavara','3.2 km'],
+        ['→','Join KR Puram flyover, turn onto Whitefield Rd','5.8 km'],
+        ['📍','Arrive at Whitefield',''],
+      ]},
+      'Hebbal-Peenya': { total: '10.2 km', steps: [
+        ['↓','Head south on Bellary Rd toward Mehkri Circle','4.2 km'],
+        ['←','Take Tumkur Rd westbound from Yeshwanthpur','3.2 km'],
+        ['↑','Continue west to Peenya Industrial Area','2.8 km'],
+        ['📍','Arrive at Peenya',''],
+      ]},
+      'Hebbal-Majestic': { total: '5.0 km', steps: [
+        ['↓','Head south on Bellary Rd (NH-44N)','2.8 km'],
+        ['↓','Continue past Mehkri Circle via Sandalwood Factory Rd','2.2 km'],
+        ['📍','Arrive at Majestic (KSR Bus Station)',''],
+      ]},
+      'Hebbal-KR Puram': { total: '8.0 km', steps: [
+        ['→','Head east on ORR from Hebbal junction','5.2 km'],
+        ['↑','Continue on Old Airport Rd north side','2.8 km'],
+        ['📍','Arrive at KR Puram railway station area',''],
+      ]},
+      'Majestic-Koramangala': { total: '5.0 km', steps: [
+        ['↓','Head southeast on KH Rd from Majestic','1.8 km'],
+        ['→','Take right at Town Hall toward Residency Rd','1.7 km'],
+        ['↑','Continue south to Koramangala 5th Block','1.5 km'],
+        ['📍','Arrive at Koramangala',''],
+      ]},
+      'Majestic-Electronic City': { total: '14.5 km', steps: [
+        ['↓','Head south on Hosur Rd from Jayanagar area','3.2 km'],
+        ['↑','Continue on Hosur Rd (NH-44) past Silk Board flyover','3.8 km'],
+        ['↑','Cross Electronic City flyover (toll plaza)','5.2 km'],
+        ['📍','Arrive at Electronic City Phase 1',''],
+      ]},
+      'Majestic-Whitefield': { total: '15.7 km', steps: [
+        ['→','Head east on MG Road from Majestic','3.2 km'],
+        ['→','Take Trinity Circle underpass, join Indiranagar link Rd','2.8 km'],
+        ['↑','Continue on Old Airport Rd to KR Puram flyover','6.2 km'],
+        ['→','Turn right onto Whitefield Main Rd','3.5 km'],
+        ['📍','Arrive at Whitefield',''],
+      ]},
+      'Majestic-Hebbal': { total: '5.3 km', steps: [
+        ['↑','Head north on Bellary Rd from Mathikere Circle','2.8 km'],
+        ['↑','Cross Hebbal ORR flyover junction','2.5 km'],
+        ['📍','Arrive at Hebbal junction',''],
+      ]},
+      'Majestic-HSR Layout': { total: '10.5 km', steps: [
+        ['↓','Head south on DVG Rd toward Jayanagar','2.8 km'],
+        ['→','Turn right onto 27th Main Rd, Jayanagar','2.5 km'],
+        ['↑','Continue south on ORR service Rd to HSR Sector 1','5.2 km'],
+        ['📍','Arrive at HSR Layout 27th Main Rd',''],
+      ]},
+      'Silk Board-Koramangala': { total: '3.0 km', steps: [
+        ['↑','Head north on Hosur Rd from Silk Board flyover','1.2 km'],
+        ['←','Turn left onto Intermediate Ring Rd, Koramangala','1.8 km'],
+        ['📍','Arrive at Koramangala 1st Block',''],
+      ]},
+      'Silk Board-Electronic City': { total: '6.0 km', steps: [
+        ['↓','Head south on Hosur Rd (NH-44) from Silk Board','5.8 km'],
+        ['📍','Arrive at Electronic City Phase 1',''],
+      ]},
+      'Silk Board-MG Road': { total: '7.5 km', steps: [
+        ['↑','Head north on Hosur Rd from Silk Board','1.2 km'],
+        ['↑','Continue via Koramangala 1st Block, Residency Rd','4.5 km'],
+        ['→','Turn right onto MG Road junction at Brigade Rd','1.8 km'],
+        ['📍','Arrive at MG Road',''],
+      ]},
+      'Silk Board-HSR Layout': { total: '1.5 km', steps: [
+        ['←','Head west on ORR from Silk Board junction','1.5 km'],
+        ['📍','Arrive at HSR Layout Sector 7',''],
+      ]},
+      'Silk Board-BTM Layout': { total: '2.0 km', steps: [
+        ['↑','Head north on Hosur Rd from Silk Board','0.8 km'],
+        ['←','Turn left into BTM Layout 1st Stage','1.2 km'],
+        ['📍','Arrive at BTM Layout 2nd Stage',''],
+      ]},
+    };
+
+    /* =========================================================
+       2. STATE
+    ========================================================= */
+    let zoneData            = [];
+    let alertOffset         = 0;
+    let alertTimerId        = null;
+    let selectedZoneId      = null; // clicked zone in heatmap
+    let selectedRouteOrigin = null; // active route origin
+    let selectedRouteDest   = null; // active route destination
+
+    /* =========================================================
+       3. UTILITIES
+    ========================================================= */
+    function rnd(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+
+    function congColor(pct) {
+      if (pct < 30) return '#4caf82';
+      if (pct < 60) return '#f59e0b';
+      if (pct < 80) return '#f97316';
+      return '#ef4444';
+    }
+
+    function toStatus(pct) {
+      if (pct < 30) return 'free';
+      if (pct < 60) return 'moderate';
+      if (pct < 80) return 'heavy';
+      return 'gridlock';
+    }
+
+    const STATUS_LABEL = { free: 'Free Flow', moderate: 'Moderate', heavy: 'Heavy', gridlock: 'Gridlock' };
+
+    function safetyChip(base, avgCong) {
+      if (base === 'very-safe') return { label: 'Very Safe', color: '#00c9a7' };
+      if (base === 'safe')      return avgCong > 70 ? { label: 'Moderate', color: '#f59e0b' } : { label: 'Safe', color: '#4caf82' };
+      if (base === 'moderate')  return avgCong > 68 ? { label: 'Caution',  color: '#f97316' } : { label: 'Moderate', color: '#f59e0b' };
+      if (base === 'caution')   return avgCong > 58 ? { label: 'Risk',     color: '#ef4444' } : { label: 'Caution',  color: '#f97316' };
+      return { label: '—', color: '#7c84a3' };
+    }
+
+    function nowHHMM() {
+      const n = new Date();
+      return n.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtHour(h) {
+      const ampm  = h < 12 ? 'AM' : 'PM';
+      const disp  = h % 12 === 0 ? 12 : h % 12;
+      return `${disp}:00 ${ampm}`;
+    }
+
+    /* =========================================================
+       4. DATA GENERATORS
+    ========================================================= */
+    function generateZones() {
+      zoneData = ZONE_NAMES.map((name, i) => {
+        const r = Math.random();
+        let congestion;
+        if      (r < 0.28) congestion = rnd(5,  28);   // free
+        else if (r < 0.60) congestion = rnd(30, 58);   // moderate
+        else if (r < 0.83) congestion = rnd(60, 78);   // heavy
+        else               congestion = rnd(80, 97);   // gridlock
+        return { id: i, name, congestion, status: toStatus(congestion) };
+      });
+    }
+
+    function computeMetrics() {
+      const total   = zoneData.length;
+      const avg     = Math.round(zoneData.reduce((s, z) => s + z.congestion, 0) / total);
+      const locked  = zoneData.filter(z => z.status === 'gridlock').length;
+      const free    = zoneData.filter(z => z.status === 'free').length;
+      const delay   = Math.max(0, Math.round((avg - 20) / 10 * 4.5));
+      return { avg, locked, free, delay, total };
+    }
+
+    function buildForecast(baseAvg) {
+      const hour  = new Date().getHours();
+      const slots = [];
+      let val     = baseAvg;
+      for (let i = 0; i < 5; i++) {
+        const h = (hour + i) % 24;
+        let drift = 0;
+        if      (h >= 7  && h <= 10) drift = rnd(4,  10);
+        else if (h >= 17 && h <= 20) drift = rnd(6,  14);
+        else if (h >= 22 || h <=  5) drift = rnd(-10, -4);
+        else if (h >= 11 && h <= 16) drift = rnd(-2,  5);
+        else                          drift = rnd(-4,  4);
+        if (i > 0) val = Math.max(8, Math.min(96, val + drift));
+        slots.push({ label: i === 0 ? 'Now' : `+${i}h`, timeLabel: fmtHour(h), value: Math.round(val) });
+      }
+      return slots;
+    }
+
+    /* =========================================================
+       5. RENDER: METRIC CARDS
+    ========================================================= */
+    function renderMetrics() {
+      const { avg, locked, free, delay, total } = computeMetrics();
+
+      const cards = [
+        {
+          icon: '📊', label: 'Avg City Congestion',
+          value: `${avg}%`,
+          vc: congColor(avg),
+          sub: `${STATUS_LABEL[toStatus(avg)]} conditions city-wide`,
+        },
+        {
+          icon: '🚨', label: 'Gridlocked Zones',
+          value: locked,
+          vc: locked > 3 ? '#ef4444' : locked > 0 ? '#f97316' : '#4caf82',
+          sub: `${total} zones actively monitored`,
+        },
+        {
+          icon: '✅', label: 'Free-Flow Zones',
+          value: free,
+          vc: '#4caf82',
+          sub: `${Math.round(free / total * 100)}% of network clear`,
+        },
+        {
+          icon: '⏱️', label: 'Added Delay vs Baseline',
+          value: `+${delay} min`,
+          vc: delay > 18 ? '#ef4444' : delay > 9 ? '#f59e0b' : '#4caf82',
+          sub: 'compared to free-flow conditions',
+        },
+      ];
+
+      document.getElementById('metrics-row').innerHTML = cards.map(c => `
+        <div class="metric-card">
+          <div class="m-icon" aria-hidden="true">${c.icon}</div>
+          <div>
+            <div class="m-label">${c.label}</div>
+            <div class="m-value" style="color:${c.vc}">${c.value}</div>
+            <div class="m-sub">${c.sub}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================
+       6. RENDER: HEATMAP
+    ========================================================= */
+    function renderHeatmap() {
+      document.getElementById('zone-grid').innerHTML = zoneData.map(z => {
+        const col   = congColor(z.congestion);
+        const isSel = z.id === selectedZoneId;
+        return `
+          <div class="zone-cell${isSel ? ' selected' : ''}"
+               style="border-left-color:${col}"
+               onclick="selectZone(${z.id})"
+               onkeydown="if(event.key==='Enter'||event.key===' '){selectZone(${z.id});event.preventDefault()}"
+               role="gridcell"
+               tabindex="0"
+               aria-selected="${isSel}"
+               title="${z.name}: ${z.congestion}% — ${STATUS_LABEL[z.status]}">
+            <div class="z-name">${z.name}</div>
+            <div class="z-pct" style="color:${col}">${z.congestion}%</div>
+            <div class="z-badge" style="background:${col}1a;color:${col}">${STATUS_LABEL[z.status]}</div>
+          </div>`;
+      }).join('');
+    }
+
+    /* =========================================================
+       6b. ZONE SELECTION
+    ========================================================= */
+    function selectZone(id) {
+      selectedZoneId = (selectedZoneId === id) ? null : id;
+      renderHeatmap();
+      selectedZoneId !== null ? renderZoneDetail(selectedZoneId) : clearZoneDetail();
+    }
+
+    function clearZoneDetail() {
+      const panel = document.getElementById('zone-detail');
+      panel.classList.remove('visible');
+      panel.innerHTML = '';
+    }
+
+    function renderZoneDetail(id) {
+      const z = zoneData.find(z => z.id === id);
+      if (!z) { clearZoneDetail(); return; }
+      const col  = congColor(z.congestion);
+      const tips = {
+        free:     '✅ Clear corridor — safe to proceed',
+        moderate: '⚡ Minor delays expected ahead',
+        heavy:    '⚠️ Significant slowdowns — plan detour',
+        gridlock: '🚨 Gridlock — avoid this zone now',
+      };
+      const panel = document.getElementById('zone-detail');
+      panel.classList.add('visible');
+      panel.innerHTML = `
+        <div class="zd-header">
+          <div>
+            <div class="zd-label">Zone Detail</div>
+            <div class="zd-name">${z.name}</div>
+          </div>
+          <button class="zd-close" onclick="selectZone(${z.id})" aria-label="Deselect zone">✕</button>
+        </div>
+        <div class="zd-pct" style="color:${col}">${z.congestion}%</div>
+        <div class="zd-bar-track">
+          <div class="zd-bar-fill" style="width:${z.congestion}%;background:${col}"></div>
+        </div>
+        <div class="zd-meta">
+          <div class="zd-badge" style="background:${col}1a;color:${col}">${STATUS_LABEL[z.status]}</div>
+          <div class="zd-tip">${tips[z.status]}</div>
+        </div>`;
+    }
+
+    /* =========================================================
+       5c. CITY MAP RENDERING
+    ========================================================= */
+    function roadKey(a, b) { return Math.min(a,b)+'-'+Math.max(a,b); }
+
+    function renderMap() {
+      const svg = document.getElementById('city-map');
+      if (!svg || !zoneData.length) return;
+
+      let html = '<rect width="580" height="430" fill="#0b0d14"/>';
+
+      // Faint grid lines for visual depth
+      for (let gx = 40; gx < 580; gx += 60)
+        html += `<line x1="${gx}" y1="0" x2="${gx}" y2="430" stroke="#ffffff05" stroke-width="1"/>`;
+      for (let gy = 40; gy < 430; gy += 60)
+        html += `<line x1="0" y1="${gy}" x2="580" y2="${gy}" stroke="#ffffff05" stroke-width="1"/>`;
+
+      // Road segments coloured by live congestion data
+      ROAD_SEGMENTS.forEach(([a, b]) => {
+        if (!zoneData[a] || !zoneData[b]) return;
+        const avg = (zoneData[a].congestion + zoneData[b].congestion) / 2;
+        const col = congColor(avg);
+        const {x: ax, y: ay} = ZONE_COORDS[a];
+        const {x: bx, y: by} = ZONE_COORDS[b];
+        const sw = ARTERIALS.has(roadKey(a, b)) ? 3.5 : 2;
+        html += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="0.72"/>`;
+      });
+
+      // Zone node dots
+      zoneData.forEach((z, i) => {
+        const {x, y} = ZONE_COORDS[i];
+        const col = congColor(z.congestion);
+        html += `<circle cx="${x}" cy="${y}" r="4.5" fill="${col}" stroke="#0b0d14" stroke-width="1.5"/>`;
+      });
+
+      // Labels for key zones only
+      const LABELED = [0,1,3,4,5,9,10,17,19,21,24];
+      LABELED.forEach(i => {
+        const {x, y} = ZONE_COORDS[i];
+        const right = x > 320;
+        const ldx = right ? 9 : -9;
+        const anchor = right ? 'start' : 'end';
+        const ldy = y > 390 ? -9 : 14;
+        html += `<text x="${x+ldx}" y="${y+ldy}" font-size="9" font-family="Inter,sans-serif" fill="#7c84a3" text-anchor="${anchor}" font-weight="500">${ZONE_NAMES[i]}</text>`;
+      });
+
+      // Compass rose
+      html += '<text x="556" y="20" font-size="11" font-family="Inter,sans-serif" fill="#3a3e58" text-anchor="middle" font-weight="700">N</text>';
+      html += '<line x1="556" y1="23" x2="556" y2="35" stroke="#3a3e58" stroke-width="1.5"/>';
+
+      svg.innerHTML = html;
+
+      // Append route overlay if an OD pair is active
+      if (selectedRouteOrigin && selectedRouteDest) {
+        appendRouteOverlay(svg, selectedRouteOrigin, selectedRouteDest);
+      }
+    }
+
+    function appendRouteOverlay(svg, origin, dest) {
+      const key = `${origin}-${dest}`;
+      const pathIds = ROUTE_PATHS[key];
+      if (!pathIds || pathIds.length < 2) return;
+
+      const ns  = 'http://www.w3.org/2000/svg';
+      const pts = pathIds.map(id => `${ZONE_COORDS[id].x},${ZONE_COORDS[id].y}`).join(' ');
+
+      // Glow halo
+      const glow = document.createElementNS(ns, 'polyline');
+      glow.setAttribute('points', pts);
+      glow.setAttribute('class', 'route-overlay');
+      glow.setAttribute('fill', 'none');
+      glow.setAttribute('stroke', '#00c9a72a');
+      glow.setAttribute('stroke-width', '14');
+      glow.setAttribute('stroke-linecap', 'round');
+      glow.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(glow);
+
+      // Animated dashed route line
+      const line = document.createElementNS(ns, 'polyline');
+      line.setAttribute('points', pts);
+      line.setAttribute('class', 'route-path route-overlay');
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke-width', '3.5');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('stroke-dasharray', '8 4');
+      svg.appendChild(line);
+
+      // Pin helper
+      function addPin(cx, cy, fill, label) {
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'route-overlay');
+        const outer = document.createElementNS(ns, 'circle');
+        outer.setAttribute('cx', cx); outer.setAttribute('cy', cy);
+        outer.setAttribute('r', '9');  outer.setAttribute('fill', fill);
+        outer.setAttribute('stroke', '#0b0d14'); outer.setAttribute('stroke-width', '2');
+        const inner = document.createElementNS(ns, 'circle');
+        inner.setAttribute('cx', cx); inner.setAttribute('cy', cy);
+        inner.setAttribute('r', '3.5'); inner.setAttribute('fill', '#ffffff');
+        const lx = cx > 300 ? cx - 13 : cx + 13;
+        const anchor = cx > 300 ? 'end' : 'start';
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', lx);  txt.setAttribute('y', cy + 4);
+        txt.setAttribute('font-size', '9.5');
+        txt.setAttribute('font-family', 'Inter,sans-serif');
+        txt.setAttribute('fill', fill);
+        txt.setAttribute('text-anchor', anchor);
+        txt.setAttribute('font-weight', '700');
+        txt.textContent = label;
+        g.appendChild(outer); g.appendChild(inner); g.appendChild(txt);
+        svg.appendChild(g);
+      }
+
+      const oId = pathIds[0],  dId = pathIds[pathIds.length - 1];
+      addPin(ZONE_COORDS[oId].x, ZONE_COORDS[oId].y, '#4caf82', origin);
+      addPin(ZONE_COORDS[dId].x, ZONE_COORDS[dId].y, '#ef4444', dest);
+
+      document.getElementById('map-status-pill').textContent = `${origin} → ${dest}`;
+    }
+
+    function renderTurnByTurn(origin, dest) {
+      const body = document.getElementById('directions-body');
+      const pill = document.getElementById('dir-dist-pill');
+      const data = TURN_DIRECTIONS[`${origin}-${dest}`];
+
+      if (!data) {
+        body.innerHTML = '<div class="dir-placeholder"><span>🗺️</span>No directions available for this pair</div>';
+        pill.textContent = '—';
+        return;
+      }
+
+      pill.textContent = data.total;
+      body.innerHTML = `
+        <div class="dir-route-summary">
+          <div>
+            <div class="dir-summary-od">${origin} → ${dest}</div>
+            <div class="dir-summary-meta">Fastest recommended route</div>
+          </div>
+          <div class="dir-total-dist">${data.total}</div>
+        </div>
+        <div class="dir-steps">
+          ${data.steps.map(([icon, text, dist], i) => `
+            <div class="dir-step">
+              <div class="dir-num${icon === '\ud83d\udccd' ? ' dest-num' : ''}">${i + 1}</div>
+              <div class="dir-icon">${icon}</div>
+              <div class="dir-body">
+                <div class="dir-text">${text}</div>
+                ${dist ? `<div class="dir-dist">${dist}</div>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    /* =========================================================
+       7. ROUTE PLANNER
+    ========================================================= */
+    function initSelectors() {
+      const originSel = document.getElementById('origin-sel');
+      originSel.innerHTML = '<option value="">— Select Origin —</option>' +
+        Object.keys(OD_MAP).map(o => `<option value="${o}">${o}</option>`).join('');
+      document.getElementById('dest-sel').innerHTML = '<option value="">— Select Destination —</option>';
+    }
+
+    function onOriginChange() {
+      const origin = document.getElementById('origin-sel').value;
+      const destSel = document.getElementById('dest-sel');
+      if (!origin) {
+        destSel.innerHTML = '<option value="">— Select Destination —</option>';
+        showEmptyRoutes();
+        return;
+      }
+      const dests = OD_MAP[origin] || [];
+      destSel.innerHTML = '<option value="">— Select Destination —</option>' +
+        dests.map(d => `<option value="${d}">${d}</option>`).join('');
+      showEmptyRoutes();
+    }
+
+    function showEmptyRoutes() {
+      document.getElementById('route-list').innerHTML = `
+        <div class="empty-state">
+          <span>🧭</span>
+          Choose an origin and destination<br>to see ranked route options
+        </div>`;
+      // Clear map route overlay and directions
+      selectedRouteOrigin = null;
+      selectedRouteDest   = null;
+      renderMap();
+      document.getElementById('directions-body').innerHTML =
+        '<div class="dir-placeholder"><span>\ud83d\uddfa\ufe0f</span>Select origin &amp; destination<br>to see turn-by-turn directions</div>';
+      document.getElementById('dir-dist-pill').textContent = '\u2014';
+      document.getElementById('map-status-pill').textContent = 'Congestion View';
+    }
+
+    function computeAndRenderRoutes() {
+      const origin = document.getElementById('origin-sel').value;
+      const dest   = document.getElementById('dest-sel').value;
+      const list   = document.getElementById('route-list');
+
+      if (!origin || !dest) { showEmptyRoutes(); return; }
+
+      const baseTime = BASE_TIMES[`${origin}-${dest}`] || 30;
+
+      // Sample 5 random zones to simulate route corridor congestion
+      const sample = [...zoneData].sort(() => Math.random() - 0.5).slice(0, 5);
+      const avgCong = Math.round(sample.reduce((s, z) => s + z.congestion, 0) / sample.length);
+
+      const routes = ROUTE_MODES.map(mode => {
+        const congestMult = 1 + (avgCong / 100) * mode.delayFactor;
+        const total       = Math.round(baseTime * mode.speedFactor * congestMult);
+        const delay       = Math.max(0, Math.round(total - baseTime * mode.speedFactor));
+        const safety      = safetyChip(mode.safeBase, avgCong);
+        return { ...mode, total, delay, avgCong, safety };
+      }).sort((a, b) => a.total - b.total);
+
+      const rankCls   = ['rk-1 best', 'rk-2', 'rk-3', 'rk-4'];
+      const rankLabel = ['1st', '2nd', '3rd', '4th'];
+
+      list.innerHTML = routes.map((r, i) => {
+        const barCol   = congColor(r.avgCong);
+        const delayCol = r.delay > 15 ? '#ef4444' : r.delay > 7 ? '#f59e0b' : '#4caf82';
+        const isBest   = i === 0 ? ' best' : '';
+        return `
+          <div class="route-item${isBest}" role="listitem">
+            <div class="rank-chip ${rankCls[i]}">${rankLabel[i]}</div>
+            <div class="route-mode-icon" aria-hidden="true">${r.icon}</div>
+            <div class="route-body">
+              <div class="route-name">${r.name}</div>
+              <div class="route-bar-track">
+                <div class="route-bar-fill" style="width:${r.avgCong}%;background:${barCol}"></div>
+              </div>
+            </div>
+            <div class="route-meta">
+              <div class="route-time">${r.total} <small>min</small></div>
+              <div class="chip-row">
+                <div class="chip" style="background:${delayCol}1a;color:${delayCol}">+${r.delay} min</div>
+                <div class="chip" style="background:${r.safety.color}1a;color:${r.safety.color}">${r.safety.label}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Update state and draw route on map
+      selectedRouteOrigin = origin;
+      selectedRouteDest   = dest;
+      renderMap();
+      renderTurnByTurn(origin, dest);
+    }
+
+    /* =========================================================
+       8. RENDER: LIVE ALERTS
+    ========================================================= */
+    function renderAlerts() {
+      const body = document.getElementById('alerts-body');
+      const shown = [0, 1, 2].map(i => ALERT_POOL[(alertOffset + i) % ALERT_POOL.length]);
+      const ts    = nowHHMM();
+
+      body.style.opacity = '0';
+      setTimeout(() => {
+        body.innerHTML = shown.map(a => `
+          <div class="alert-row" style="border-left-color:${ALERT_BORDER[a.type]}">
+            <span class="alert-icon" aria-hidden="true">${a.icon}</span>
+            <span class="alert-text">${a.text}</span>
+            <span class="alert-ts">${ts}</span>
+          </div>`).join('');
+        body.style.opacity = '1';
+      }, 340);
+
+      alertOffset = (alertOffset + 1) % ALERT_POOL.length;
+    }
+
+    /* =========================================================
+       9. RENDER: FORECAST
+    ========================================================= */
+    function renderForecast() {
+      const { avg } = computeMetrics();
+      const slots   = buildForecast(avg);
+
+      document.getElementById('forecast-body').innerHTML = slots.map(s => {
+        const col = congColor(s.value);
+        return `
+          <div class="fc-row">
+            <div class="fc-label">
+              <div class="fc-slot">${s.label}</div>
+              <div class="fc-time">${s.timeLabel}</div>
+            </div>
+            <div class="fc-track">
+              <div class="fc-fill" style="width:${s.value}%;background:${col}">${s.value}%</div>
+            </div>
+            <div class="fc-pct" style="color:${col}">${s.value}%</div>
+          </div>`;
+      }).join('');
+    }
+
+    /* =========================================================
+       10. LIVE CLOCK
+    ========================================================= */
+    function startClock() {
+      function tick() {
+        const n = new Date();
+        const h = String(n.getHours()).padStart(2, '0');
+        const m = String(n.getMinutes()).padStart(2, '0');
+        const s = String(n.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* =========================================================
+       11. MASTER REFRESH
+    ========================================================= */
+    function refreshAll() {
+      const btn = document.getElementById('btn-refresh');
+      btn.disabled   = true;
+      btn.textContent = '↻ Refreshing…';
+      btn.style.opacity = '0.65';
+
+      // Small delay feels intentional
+      setTimeout(() => {
+        generateZones();
+        renderMetrics();
+        renderHeatmap();
+        // If a zone was selected, refresh its detail panel with new sensor data
+        if (selectedZoneId !== null) renderZoneDetail(selectedZoneId);
+        renderForecast();
+        renderMap(); // refresh road congestion colours
+
+        // Re-rank routes if an OD pair is selected
+        const origin = document.getElementById('origin-sel').value;
+        const dest   = document.getElementById('dest-sel').value;
+        if (origin && dest) computeAndRenderRoutes();
+
+        btn.disabled   = false;
+        btn.textContent = '↻ Refresh Data';
+        btn.style.opacity = '1';
+      }, 600);
+    }
+
+    /* =========================================================
+       12. BOOT
+    ========================================================= */
+    function init() {
+      startClock();
+      generateZones();
+      renderMetrics();
+      renderHeatmap();
+      initSelectors();
+      renderAlerts();
+      renderForecast();
+      renderMap();
+
+      // Rotate alerts every 5 s
+      if (alertTimerId) clearInterval(alertTimerId);
+      alertTimerId = setInterval(renderAlerts, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+</body>
+</html>
